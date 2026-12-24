@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@700;900&family=Barlow+Condensed:wght@600;700&family=BIZ+UDPGothic:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@700;900&family=Barlow+Condensed:wght@600;700&family=BIZ+UDPGothic:wght@400;700&family=Shippori+Mincho+B1:wght@800&display=swap">
 <style>
 :root{--ink:#1d1f22;--paper:#f6f5f1;--rule:#d9d6cc;--dim:#6b6a66;--red:#d23c2a;--amber:#f0a21a;--teal:#16958c;
   --sans:"BIZ UDPGothic","Yu Gothic UI","Hiragino Sans","Meiryo",sans-serif;
@@ -140,10 +140,27 @@ button{font:inherit;color:inherit}
 .sacts{display:flex;gap:10px;align-items:center}
 .sacts .btn.pri{font-size:18px;padding:12px 34px}
 /* 結果 */
-#ovResult{background:rgba(21,22,24,.9);flex-direction:column;gap:14px}
-#resultImg{width:880px;height:462px;display:block;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+#ovResult{position:fixed;background:rgba(21,22,24,.93);flex-direction:column;gap:14px;padding:12px max(12px,env(safe-area-inset-right)) 12px max(12px,env(safe-area-inset-left));overflow:auto;justify-content:safe center}
+.rcard{width:min(940px,100%,calc((100vh - 170px)*1.7778));width:min(940px,100%,calc((100dvh - 170px)*1.7778));flex:none}
+.rtabs{display:flex;gap:4px}
+.rtabs button{font:700 13px/1 var(--sans);border:0;background:#33363b;color:#b9b6ad;padding:10px 16px;cursor:pointer}
+.rtabs button[aria-pressed=true]{background:var(--paper);color:var(--ink)}
+.rimg{aspect-ratio:16/9;background:#2a2c30;display:flex;align-items:center;justify-content:center;border-top:3px solid var(--paper)}
+#resultImg{max-width:100%;max-height:100%;display:block}
+.rside{display:flex;flex-direction:column;align-items:center;gap:10px;flex:none;max-width:100%}
 .acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;max-width:1000px}
-.gifst{color:#cfcbc0;font-size:13px;height:16px}
+.btn.xpost{background:#000;border-color:#fff;color:#fff;padding-left:26px;padding-right:26px}
+.btn.xpost:hover{background:#2b2d31}
+.gifst{color:#cfcbc0;font-size:13px;line-height:1.5;min-height:20px;text-align:center}
+.gifst a{color:#fff;font-weight:700}
+.postbox{position:fixed;inset:0;background:rgba(21,22,24,.7);display:flex;align-items:center;justify-content:center;padding:16px}
+.postbox[hidden]{display:none}
+.postbox>div{background:var(--paper);border:2px solid var(--ink);border-top:12px solid var(--red);padding:24px 34px 26px;text-align:center}
+.postbox b{font:900 25px var(--disp)}
+.postbox p{font:700 15px/1.6 var(--sans);margin:8px 0 20px}
+@media (max-width:640px){#ovResult .btn{justify-content:center;min-height:46px;padding-left:10px;padding-right:10px}.rside{width:100%}.rside>.acts{display:grid;grid-template-columns:1fr 1fr;width:100%}#ovResult #btnShare{grid-column:1/-1;order:-1;min-height:54px;font-size:18px}#btnGif{font-size:13px}}
+@media (max-height:480px) and (orientation:landscape){#ovResult{flex-direction:row;gap:12px;padding-top:8px;padding-bottom:8px}.rcard{width:min(calc(100% - 200px),calc((100vh - 54px)*1.7778));width:min(calc(100% - 200px),calc((100dvh - 54px)*1.7778))}
+  .rside{width:180px}.rside>.acts{flex-direction:column;flex-wrap:nowrap;width:100%;gap:6px}.rside .btn{justify-content:center;font-size:13px;padding:0 6px;min-height:40px}.gifst{font-size:11.5px;min-height:0}}
 #ovPause{background:rgba(21,22,24,.75);flex-direction:column;gap:14px}
 #ovPause b{color:#fff;font:900 40px var(--disp)}
 /* 売店 */
@@ -266,21 +283,31 @@ button{font:inherit;color:inherit}
 
   <div class="ov" id="ovPause"><b>一時停止</b><button class="btn pri" id="btnResume">つづける</button><button class="btn" id="btnQuit">やめる</button></div>
 
-  <div class="ov" id="ovResult">
-    <img id="resultImg" alt="結果">
+</div>
+
+<div class="ov" id="ovResult">
+  <div class="rcard">
+    <div class="rtabs"><button id="tabAd" aria-pressed="true">中づり広告</button><button id="tabCert" aria-pressed="false">証明書</button></div>
+    <div class="rimg"><img id="resultImg" alt="結果"></div>
+  </div>
+  <div class="rside">
     <div class="acts">
       <button class="btn red" id="btnNext">次の駅へ</button>
       <button class="btn" id="btnRetry">もう一回</button>
-      <a class="btn" id="btnShare" target="_blank" rel="noopener">Xにポスト</a>
-      <button class="btn" id="btnSave">証明書を保存</button>
+      <button class="btn xpost" id="btnShare">Xに投稿</button>
+      <button class="btn" id="btnSave">画像を保存</button>
       <button class="btn" id="btnGif">「あと一人」をGIFで保存</button>
-
       <button class="btn" id="btnToMap">路線図へ</button>
       <button class="btn" id="btnTitle">タイトルへ</button>
     </div>
-    <div class="gifst" id="gifSt"></div>
+    <div class="gifst" id="gifSt" role="status"></div>
   </div>
-
+  <!-- POSTBOX:BEGIN -->
+  <div class="postbox" id="postBox" hidden><div>
+    <b id="postMsg"></b><p id="postSub"></p>
+    <div class="acts"><button class="btn xpost" id="btnPostGo">投稿画面を開く</button><button class="btn" id="btnPostNo">やめる</button></div>
+  </div></div>
+  <!-- POSTBOX:END -->
 </div>
 <script>
 
@@ -701,7 +728,7 @@ function earlyGo(auto){if(!G||G.st!=='board'||G.bell||G.called||elapsed()<1)retu
   const s=kf?0:Math.max(0,G.tLeft-1.6);G.called=true;
   G.earlyPts=Math.round(s*(auto?60:35)/10)*10;G.tLeft=kf&&G.runners?3.1:1.6;if(!kf)G.runners=0;if((auto||!kf)&&G.mode!=='oroshi')G.earlyN++;focusAdd(auto?14:kf?0:6);
   addFx(kf?(auto?'テキパキ発車！':'発車！'):auto?`テキパキ発車！ +${G.earlyPts}`:`発車合図 +${G.earlyPts}`,DOORX+180,CEIL+44,'#ffcf3a',26,1.3);AU.annc();}
-function arriveStop(){G.po=0;G.carOff=0;
+function arriveStop(){G.po=0;G.carOff=0;if(!G.shot)G.shot=snapCar();
   for(const b of G.bodies){b.frozen=false;b.inc=false;}
   const ins=G.bodies.filter(b=>b.inside&&!b.ghost);
   if(G.mode==='tsume'){G.exitTotal=0;return;}
@@ -1420,9 +1447,9 @@ function drawTitleScene(){if(!TITLE){const keep=G;G={bodies:[],carStill:true,clo
   const keep=G;G=TITLE;G.time=performance.now()/1000;
   drawCar(ctx,0);drawStraps(ctx,0);for(const b of G.bodies)drawPerson(ctx,b,0);drawCarFrame(ctx,0);
   G=keep;}
-function snapCar(){const c=document.createElement('canvas');c.width=760;c.height=430;const x=c.getContext('2d');
-  const t=document.createElement('canvas');t.width=W;t.height=H;const tc=t.getContext('2d');tc.drawImage(BG,0,0);drawCar(tc,0);drawStraps(tc,0);for(const b of G.bodies)if(b.inside&&!b.ghost)drawPerson(tc,b,0);drawCarFrame(tc,0);
-  x.drawImage(t,WALLX-20,CEIL-60,760,430,0,0,760,430);return c;}
+const SNAP=1.5;   // 写真は1.5倍のきめ細かさで残す
+function snapCar(){const c=document.createElement('canvas');c.width=760*SNAP;c.height=430*SNAP;const x=c.getContext('2d');x.scale(SNAP,SNAP);x.translate(-(WALLX-20),-(CEIL-60));
+  x.drawImage(BG,0,0);drawCar(x,0);drawStraps(x,0);for(const b of G.bodies)if(b.inside&&!b.ghost)drawPerson(x,b,0);drawCarFrame(x,0);return c;}
 
 // 発車標の2行目：いま、いちばん気にするもの
 function modeStatus(){const s=G.stage,q=s.q[1],n=liveBoarded();
@@ -1442,7 +1469,7 @@ function goalVal(g){const [k]=g;return {quota:`${G.boarded}人`,rate:`${G.maxRat
 
 /* ========== 結果 ========== */
 function rankOf(n){return n>=14?'伝説の押し屋':n>=11?'朝の守り神':n>=8?'ベテラン押し屋':n>=5?'一人前の押し屋':n>=3?'見習い押し屋':'研修中';}
-let cardBlob=null,lastRes=null;
+let lastRes=null;
 const pad2=n=>String(n).padStart(2,'0');
 function nowStr(){const d=new Date();return `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`;}
 function gapTxt(g){return g==null?'':`${g.toFixed(2)}秒前`;}
@@ -1504,8 +1531,109 @@ function drawCert(c,cleared,got,nw){const stg=G.stage,fail=!cleared,sh=G.shift,s
     T(c,'評価',556,262,13,SHU,'center','900',ROUND);}
   else if(G.giri){c.save();c.globalAlpha=.9;drawStamp(c,'あと一人',520,190,1,-.08,.55);c.restore();}
   R(c,48,560,1104,1,'#cfcbc0');T(c,'#まだ乗れます',1152,582,17,INK,'right','900',ROUND);T(c,'架空の駅・架空の路線・架空の会社です',48,582,12,'#5f5d58','left','700');}
+/* ---------- 中づり広告（投稿用の1枚） ----------
+   電車の中づり広告（週刊誌の見出し）の形で、その回の出来事を見出しにする。数字を読まなくても、ひと目で「何があったか」が分かるようにする */
+const MIN='"Shippori Mincho B1","Yu Mincho","Hiragino Mincho ProN","Noto Serif CJK JP","Noto Serif JP",serif';
+const ADW=1200,ADH=675,PAPER='#fbfaf5',KI='#ffd91f';
+// たて書き。数字は横にならべて1文字ぶんに収める。（x は列のまんなか、y は上のはし）
+const V_ROT=/[ー〜…―（）「」：]/,V_SML=/[ぁぃぅぇぉっゃゅょァィゥェォッャュョ]/;
+const vTok=s=>s.match(/[0-9.,%]+|./gu)||[],vU=t=>/[、。]/.test(t)?.55:/[「」（）・]/.test(t)?.6:1;
+const vLen=s=>vTok(s).reduce((a,t)=>a+vU(t),0);
+function V(c,s,x,y,size,col,font=ROUND,maxH=9999,weight='900'){const n=vLen(s);size=Math.min(size,maxH/n);c.save();c.fillStyle=col;c.textAlign='center';c.textBaseline='middle';const f=`${weight} ${size}px ${font}`;
+  for(const t of vTok(s)){const h=vU(t)*size;c.save();c.font=f;
+    if(/[0-9]/.test(t)){c.font=`700 ${size*1.12}px ${NUM}`;c.translate(x,y+h/2);c.scale(Math.min(1,size*1.2/c.measureText(t).width),1);c.fillText(t,0,size*.04);}
+    else if(V_ROT.test(t)){c.translate(x,/[「（]/.test(t)?y+h-size/2:/[」）]/.test(t)?y+size/2:y+h/2);c.rotate(Math.PI/2);c.fillText(t,0,0);}
+    else if(/[、。]/.test(t))c.fillText(t,x+size*.6,y-size*.12);
+    else if(V_SML.test(t))c.fillText(t,x+size*.09,y+h/2-size*.07);
+    else c.fillText(t,x,y+h/2);
+    c.restore();y+=h;}
+  c.restore();return size;}
+const bossOf=()=>G.stage&&(G.stage.m==='boss'||G.stage.m==='final')?BOSS[G.stage.li].n:'';
+// その回の押し屋につく呼び名（「○○押し屋」）。上から順に、当てはまったものを使う
+function pushName(cleared){const s=G.stage,rare=G.rareMet.some(t=>rarOf(t)>=3),clean=cleared&&!G.caught&&!G.stuck&&!G.broken&&!G.lateMiss&&!G.maxLeft;
+  const L=[[!cleared&&G.overWhy==='boss','大物に負けた'],[rare,'伝説の客まで詰める'],[bossOf()&&cleared&&G.bossT<=8,'大物ほど燃える'],[G.maxRate>=170,'物理法則に反対する'],
+    [G.caught>=3,'ドアと和解できない'],[G.broken>=2,'こわれものに厳しい'],[G.lateMiss>=3,'遅刻をふやす'],[G.stuck>=4,'降ろし忘れがちな'],
+    [G.giri>=3||(G.bestGap!=null&&G.bestGap<=.12),'閉まる直前だけ本気の'],[s&&s.m==='oroshi'&&cleared,'寝かせてくれない'],[G.maxCombo>=7,'まとめて片づける'],[clean,'苦情が一件も来ない'],[cleared&&G.maxRate>=145,'車内の空気も押し出す'],
+    [G.maxLeft>=8,'ホームに人を忘れる'],[!cleared&&G.overWhy==='time','時計に追われる'],[G.earlyN>=3,'定刻が待てない'],[G.zones>=2,'途中で覚醒する'],[!cleared&&G.overWhy==='rate','すき間に泣いた'],[!cleared,'あと一歩が遠い'],[G.maxRate<90,'余白を大事にする']];
+  const h=L.find(v=>v[0]);return h?h[1]:'まだ本気じゃない';}
+// 小見出し。その回に起きたことから、強い順に2つ
+function adNews(cleared){const s=G.stage,o=[],add=(ok,p,a,b)=>{if(ok)o.push({p,a,b});},big=bossOf(),rare=[...new Set(G.rareMet)].sort((a,b)=>rarOf(b)-rarOf(a))[0];
+  if(big)G.bossIn?add(1,96,big,`${G.bossT.toFixed(1)}秒で収納`):add(G.overWhy==='boss',96,big,'ホームに立ち尽くす');
+  if(!cleared){const w=G.overWhy;add(w==='cmp',93,'苦情の電話','まだ鳴りやまず');add(w==='time',93,'持ち時間ゼロ','時計は悪くない');add(w==='rate'&&s,93,`あと${s?Math.max(1,s.q[1]-G.maxRate):0}%の`,'すき間に泣いた');add(w==='esc'&&s,93,s&&ESCN[s.esc]||'','守りきれず');add(w==='target'&&G.shift,93,'目標に届かず','給料は据え置き');}
+  if(rare)add(1,rarOf(rare)>=3?98:rarOf(rare)===2?86:72,RARE[rare].n,rarOf(rare)>=3?'各停で通勤していた':'ひとしく押される');
+  add(G.shift&&G.shift.sec>SECS,95,'定時は過ぎた',`残業${G.shift?G.shift.sec-SECS:0}区間の朝`);
+  add(G.giri,G.bestGap<=.2?90:76,`閉まる${(G.bestGap||0).toFixed(2)}秒前`,'あと一人が乗った');
+  add(G.caught,58+G.caught*5,`ドア、${G.caught}回`,'閉まるのを断念');
+  add(G.broken,79,`こわれもの${G.broken}個`,'二度ともどらず');
+  add(G.lateMiss,71+G.lateMiss,`遅刻${G.lateMiss}人`,'理由は全員「電車」');
+  add(G.stuck,60+G.stuck*3,`乗り過ごし${G.stuck}人`,'家が遠くなる');
+  add(G.maxCombo>=4,52+G.maxCombo*2,`ひと押しで${G.maxCombo}人`,'まとめて消えた');
+  add(G.maxLeft>=4,54+G.maxLeft,`${G.maxLeft}人がホームに`,'朝はまだ長い');
+  add(G.empties,56,'ホーム、空っぽ','駅長に笑顔もどる');add(G.maxStreak>=3,62,`${G.maxStreak}駅連続ミスなし`,'本人は無表情');
+  add(G.zones,50,'白い手袋が覚醒','目撃者は全員満員');add(G.deliv>=15,40,`${G.deliv}人を降ろした手`,'まだ洗っていない');
+  add(G.boarded,30,`${G.boarded}人を押した手`,'まだ震えている');add(1,10,'朝の7時28分','もう帰りたい');add(1,9,'つり革は語る','「私も限界です」');
+  return o.sort((a,b)=>b.p-a.p).slice(0,2);}
+// まんなかの大きな数字と、ひとこと
+function adTop(cleared){if(G.stage&&G.stage.m==='oroshi')return {n:String(G.deliv),u:'人',t:cleared?'降ろしました。':'降ろせません。'};return {n:G.maxRate?String(G.maxRate):'',u:'%',t:cleared?'まだ乗れます。':'もう乗れません。'};}
+function drawAd(c,cleared,got){const s=G.stage,sh=G.shift,secs=sh?sh.sec:0,PX=226,PY=96,PW=726,PH=411,RX=952,BY=PY+PH,CY=606;
+  R(c,0,0,ADW,ADH,PAPER);
+  // 写真：いちばん詰めた車内（車庫入れは、降ろす前の車内）
+  const ph=(s&&s.m==='oroshi'?G.shot:G.snap)||G.snap||G.shot;if(ph)c.drawImage(ph,PX,PY,PW,PH);else R(c,PX,PY,PW,PH,'#e9e6dd');
+  // 誌名
+  R(c,0,0,RX,PY,SHU);T(c,'週',42,31,34,'#fff','center','900',MIN);T(c,'刊',42,67,34,'#fff','center','900',MIN);T(c,'まんいん',72,51,84,'#fff','left','900',ROUND);
+  {const d=new Date(),x=RX-20;T(c,`${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日号`,x,29,21,'#fff','right','700');
+    T(c,G.daily?`今日の勤務 ${G.daily.label} 特集`:!cleared?'運転見合わせ特大号':bossOf()?'大物・押しこみ特集':sh?'働く手袋 大特集':'朝の満員 大特集',x,66,32,KI,'right','900',ROUND);}
+  // いちばんつぶれた人
+  if(G.face){const x=868,y=190,r=70;if(G.faceLine){const q=`「${G.faceLine}」`;c.font=`900 27px ${ROUND}`;const w=Math.min(520,c.measureText(q).width+74),bx=x-r-6-w,by=y-62;
+      R(c,bx+5,by+5,w,50,'rgba(20,20,22,.35)');R(c,bx,by,w,50,'#fff');c.strokeStyle=INK;c.lineWidth=3;c.strokeRect(bx,by,w,50);R(c,bx,by,52,50,SHU);T(c,'独占',bx+26,by+26,19,'#fff','center','900',ROUND);c.save();c.beginPath();c.rect(bx+52,by,w-52,50);c.clip();T(c,q,bx+58,by+26,27,INK,'left','900',ROUND);c.restore();}
+    c.save();c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle='#fff';c.fill();c.clip();c.drawImage(G.face,x-r*1.12,y-r*1.12,r*2.24,r*2.24);c.restore();EL(c,x,y,r,r,null,'#fff',9);EL(c,x,y,r+4,r+4,null,INK,3);}
+  if(!cleared){const x=PX+PW-196,y=PY+PH-62;c.save();c.translate(x,y);c.rotate(-.06);R(c,-172,-39,348,84,'rgba(20,20,22,.35)');R(c,-176,-43,348,84,PAPER);c.restore();drawStamp(c,'運転見合わせ',x,y,1,-.06,.7);}
+  // 大きな数字
+  R(c,PX,BY,PW,CY-BY,'#141416');{const t=adTop(cleared);let x=PX+18;if(t.n){TO(c,t.n,x,BY+16,176,KI,'left','700',NUM,20,'#141416');c.font=`700 176px ${NUM}`;x+=c.measureText(t.n).width+6;TO(c,t.u,x,BY+36,96,KI,'left',t.u==='%'?'700':'900',t.u==='%'?NUM:ROUND,16,'#141416');c.font=`${t.u==='%'?700:900} 96px ${t.u==='%'?NUM:ROUND}`;x+=c.measureText(t.u).width+22;}
+    const room=PX+PW-14-x;c.font=`900 60px ${ROUND}`;const sz=Math.min(60,60*room/c.measureText(t.t).width);T(c,t.t,x,BY+(CY-BY)/2+3,sz,'#fff','left','900',ROUND);}
+  // 右：この回の呼び名
+  R(c,RX,0,ADW-RX,CY,KI);R(c,RX,0,3,CY,INK);V(c,pushName(cleared),ADW-66,30,82,INK,ROUND,CY-56);
+  R(c,RX+34,30,46,166,SHU);V(c,'本誌認定',RX+57,42,35,'#fff',ROUND,142);V(c,'押し屋',RX+68,CY-24-354,118,SHU,ROUND);
+  // 左：小見出し
+  const nw=adNews(cleared);[[nw[0],INK,ROUND,PX-34,PX-80],[nw[1],SHU,MIN,PX-146,PX-192]].forEach(([n,col,f,x1,x2])=>{if(!n)return;const h=CY-PY-44,z=Math.min(41,h/vLen(n.a),(h-30)/vLen(n.b));V(c,n.a,x1,PY+20,z,col,f);V(c,n.b,x2,CY-22-z*vLen(n.b),z,col,f);});
+  R(c,PX-113,PY+22,1.5,CY-PY-44,INK);R(c,PX-3,PY,3,CY-PY,INK);
+  // 下：駅と記録
+  R(c,0,CY,ADW,ADH-CY,PAPER);R(c,0,CY,ADW,3,INK);{const y=CY+37;let x=26;
+    if(s){const no=stNo(s.li,s.si);R(c,x,y-16,38,32,s.line.col);T(c,no.slice(0,2),x+19,y+1,20,'#fff','center','700',NUM);c.strokeStyle=INK;c.lineWidth=2;c.strokeRect(x,y-16,74,32);T(c,no.slice(2),x+56,y+1,20,INK,'center','700',NUM);x+=88;}
+    const nm=s?s.n+'駅':G.daily?`今日の勤務 ${G.daily.label}`:'勤務';T(c,nm,x,y,28,INK,'left','900',ROUND);c.font=`900 28px ${ROUND}`;x+=c.measureText(nm).width+16;
+    const md=s?MODES[s.m].n:sh?(secs>SECS?`定時退勤＋残業${secs-SECS}区間`:secs===SECS?'定時退勤':`区間 ${secs}/${SECS}`):`${G.train+1}駅目まで`;T(c,md,x,y+1,20,'#5f5d58','left','700');c.font=`700 20px ${SANS}`;x+=c.measureText(md).width+28;
+    if(s&&cleared){for(let i=0;i<3;i++)STAR(c,x+10+i*30,y,12,got[i]?INK:'#fff',INK,2);x+=106;}
+    if(s&&cleared&&G.rank>=2){c.strokeStyle=SHU;c.lineWidth=2.5;c.strokeRect(x,y-15,58,30);T(c,RANKS[G.rank],x+29,y+1,21,SHU,'center','900',ROUND);x+=76;}
+    const sc=G.score.toLocaleString();T(c,sc,x,y,40,INK,'left','700',NUM);c.font=`700 40px ${NUM}`;x+=c.measureText(sc).width+4;T(c,'点',x,y+4,20,INK,'left','900',ROUND);x+=32;
+    if(G.newBest&&x<900){R(c,x,y-13,86,26,SHU);T(c,'自己ベスト',x+43,y+.5,15,'#fff','center','900',ROUND);}
+    T(c,'#まだ乗れます',ADW-26,y,28,INK,'right','900',ROUND);}
+  c.strokeStyle=INK;c.lineWidth=6;c.strokeRect(3,3,ADW-6,ADH-6);}
+
+/* ---------- 投稿の文 ---------- */
+// Xの数え方：英数字は1、日本語は2、URLは長さに関係なく23。合計280まで
+const X_MAX=280;
+function xLen(t){let n=0;const s=t.replace(/https?:\/\/\S+/g,()=>{n+=23;return '';});for(const ch of s){const k=ch.codePointAt(0);n+=k<=4351||(k>=8192&&k<=8205)||(k>=8208&&k<=8223)||(k>=8242&&k<=8247)?1:2;}return n;}
+function postText(cleared){const s=G.stage,sh=G.shift,secs=sh?sh.sec:0,t=adTop(cleared),big=bossOf(),url=shareUrl();
+  const why=cleared?'':{boss:`「${big}」が大きすぎました。`,cmp:'苦情が殺到しました。',time:'時間切れです。',esc:'大事なお客様を守れませんでした。',rate:`乗車率${G.maxRate}%どまりでした。`,target:'目標に届きませんでした。'}[G.overWhy]||'';
+  const head=s&&s.m==='oroshi'&&cleared?`${G.deliv}人、降ろしました。`:cleared?(big&&G.bossIn?`「${big}」を${G.bossT.toFixed(1)}秒で押しこみました。\n`:'')+(G.maxRate?`乗車率${G.maxRate}%、`:'')+t.t:'もう乗れません。'+why;
+  const name=`『週刊まんいん』に「${pushName(cleared)}押し屋」と書かれました。`;
+  const rec=(s?`${s.n}駅「${MODES[s.m].n}」`:`${G.daily?`今日の勤務 ${G.daily.label}`:'勤務'}${sh?`　${secs>SECS?`定時退勤＋残業${secs-SECS}区間`:secs===SECS?'定時退勤':`区間${secs}/${SECS}`}`:''}`)+`　${G.score.toLocaleString()}点`+(s&&cleared&&G.rank?`（評価：${RANKS[G.rank]}）`:'');
+  const tail='#まだ乗れます #HIMAKAJIRI'+(url?'\n'+url:'');
+  for(const b of [[head,name,rec],[head,name],[head]]){const x=[...b,tail].join('\n');if(xLen(x)<=X_MAX)return x;}
+  return tail;}
+
+/* ---------- 結果 ---------- */
+let RES=null;   // いま出ている結果。kind: ad（中づり）／ cert（証明書）
+const RES_FILE={ad:'madanoremasu_nakazuri.png',cert:'madanoremasu_result.png'};
+function resShow(kind){const r=RES;if(!r)return;if(kind)r.kind=kind;const im=$('resultImg');im.src=r[r.kind].cv.toDataURL('image/png');im.alt=r.kind==='ad'?'結果の中づり広告':'結果の証明書';
+  for(const k of ['ad','cert'])$(k==='ad'?'tabAd':'tabCert').setAttribute('aria-pressed',String(r.kind===k));}
+function resPaint(){const r=RES;for(const k of ['ad','cert']){const o=r[k],c=o.cv.getContext('2d');c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;k==='ad'?drawAd(c,r.cleared,r.got):drawCert(c,r.cleared,r.got,r.nw);
+    o.ready=new Promise(res=>o.cv.toBlob(b=>{o.blob=b;res(b);},'image/png'));}
+  resShow();}
+// 書体は使う字だけ後から届くので、届いたら描き直す（太さがまざるのを防ぐ）
+{let t=0;if(document.fonts&&document.fonts.addEventListener)document.fonts.addEventListener('loadingdone',()=>{clearTimeout(t);t=setTimeout(()=>{STAMPC.clear();if(RES&&G&&RES.g===G&&$('ovResult').classList.contains('show'))resPaint();},60);});}
 function showResult(cleared){const stg=G.stage;
-  const cc=document.createElement('canvas');cc.width=1200;cc.height=630;const c=cc.getContext('2d');
+  const mk=(w,h)=>{const cv=document.createElement('canvas');cv.width=w;cv.height=h;return {cv,blob:null,ready:null};};
   let got=[0,0,0],nw=[0,0,0];
   if(stg&&cleared){const s1=goalOk(stg.q);got=[s1,s1&&goalOk(stg.s2),s1&&goalOk(stg.s3)].map(v=>v?1:0);
     const prev=starsOf(stg.key);nw=got.map((v,i)=>v&&!prev[i]?1:0);PROG.st[stg.key]=prev.map((v,i)=>v||got[i]?1:0);
@@ -1514,32 +1642,49 @@ function showResult(cleared){const stg=G.stage;
   const secs=G.shift?G.shift.sec:0;
   if(G.daily){const d=load('daily',null);if(!d||d.key!==G.daily.key||G.score>d.score)save('daily',{key:G.daily.key,score:G.score,train:secs,rate:G.maxRate});}
   else if(!stg){const reached=G.shift?secs:G.train+1,best=PROG.best;G.isBest=G.score>best.score;G.newBest=G.isBest;if(G.isBest)best.score=G.score;best.train=Math.max(best.train,reached);best.rate=Math.max(best.rate,G.maxRate);saveProg();}
-  const paint=()=>{drawCert(c,cleared,got,nw);$('resultImg').src=cc.toDataURL('image/png');cardBlob=null;cc.toBlob(b=>cardBlob=b,'image/png');};
-  paint();
-  const sn=got.reduce((a,b)=>a+b,0),st='★'.repeat(sn)+'☆'.repeat(3-sn);
-  const giri=G.giri?`ドアが閉まる${gapTxt(G.bestGap)}に、あと一人。`:'';
-  let text;
-  const big=stg&&(stg.m==='boss'||stg.m==='final')?BOSS[stg.li].n:'';
-  if(stg)text=cleared?`${big?`満員電車に「${big}」を${G.bossT.toFixed(1)}秒で押しこんだ\n`:''}【押しこみ証明書】${stg.line.name} ${stg.n}駅「${MODES[stg.m].n}」　評価「${RANKS[G.rank]}」${st}\n${G.score.toLocaleString()}点／乗せた ${G.boarded}人・降ろした ${G.deliv}人／乗り過ごし ${G.stuck}人${G.earlyN?`／テキパキ発車 ${G.earlyN}回`:''}\n${giri}`
-    :`【遅延証明書】${stg.line.name} ${stg.n}駅「${MODES[stg.m].n}」　${big&&G.overWhy==='boss'?`「${big}」が大きすぎて、`:{cmp:'苦情が殺到して、',time:'時間切れで、',esc:'大事なお客様を守れず、',rate:`乗車率${G.maxRate}%どまりで、`}[G.overWhy]||''}運転を見合わせました（${G.train+1}/${stg.tr}${isSwap()?'本':'駅'}目）`;
-  else if(G.shift){const ns=G.shift.tools.map(id=>TOOL[id].n).join('・')||'なし';
-    text=`【${cleared?'勤務証明書':'遅延証明書'}${G.daily?`　今日の勤務 ${G.daily.label}`:''}】${secs>SECS?`定時退勤＋残業${secs-SECS}区間`:`区間 ${secs}/${SECS}${cleared?'　定時退勤':''}`}${G.zones?`　ゾーン${G.zones}回`:''}\n${G.score.toLocaleString()}点／道具：${ns}\n${giri}`;}
-  else text=`【${G.daily?`今日の朝ラッシュ ${G.daily.label}`:'朝ラッシュ'}】${G.train+1}駅目まで回った。最高乗車率 ${G.maxRate}%／押しこんだ ${G.boarded}人\n${giri}`;
-  {const rs=[...new Set(G.rareMet)].sort((a,b)=>rarOf(b)-rarOf(a));const ex=[];if(G.faceLine)ex.push(`いちばんつぶれた人「${G.faceLine}」`);if(rs.length)ex.push(`${rarOf(rs[0])>=3?'伝説の乗客':'レアな乗客'}：${rs.map(t=>RARE[t].n).join('・')}`);if(ex.length)text=text.replace(/\n$/,'')+'\n'+ex.join('\n');}
-  if(stg&&!cleared)text='もう乗れません。\n'+text;else if(G.maxRate>=80)text=`乗車率${G.maxRate}%、まだ乗れます。\n`+text;
-  text=text.replace(/\n$/,'')+'\n#まだ乗れます';if(location.protocol.startsWith('http'))text+='\n'+location.origin+location.pathname;
-  $('btnShare').href='https://x.com/intent/post?text='+encodeURIComponent(text);
+  RES={g:G,kind:'ad',cleared,got,nw,text:postText(cleared),ad:mk(ADW,ADH),cert:mk(1200,630)};resPaint();
   lastRes={stage:stg,cleared,daily:!!G.daily,shift:!!G.shift};
   const nx=stg?nextOf(stg.li,stg.si):null;
   $('btnNext').hidden=!(stg&&cleared&&got[0]&&nx&&stationOpen(nx[0],nx[1]));
   $('btnRetry').className=$('btnNext').hidden?'btn red':'btn';
   $('btnToMap').hidden=!stg;$('btnTitle').hidden=!!stg;
   $('btnGif').hidden=!G.clip;$('btnGif').textContent=G.clip&&G.clip.giri?`「あと一人」をGIFで保存（${gapTxt(G.clip.gap)}）`:'いちばん詰めた瞬間をGIFで保存';
-  $('gifSt').textContent='';
+  $('gifSt').textContent='';if($('postBox'))$('postBox').hidden=true;
   showOv('ovResult');}
 function nextOf(li,si){if(si<LINES[li].st.length-1)return [li,si+1];if(li<LINES.length-1)return [li+1,0];return null;}
 async function saveBlob(blob,name){if(!blob)return;
   const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);}
+
+/* ---------- Xへの投稿 ----------
+   投稿するかどうかは、開いた画面で本人が決める。ログインもサーバーも使わない。
+   スマホ：画像つきの共有が使えれば、それを開く。PC：画像をコピーしてから、文の入った投稿画面を開く（貼り付けると画像が付く） */
+/* POST:BEGIN */
+const SHARE_URL="";   // 公開用の版を作るときに、公開先のURLが入る。空なら、いま開いているページから作る
+// 手元のファイル・localhost・家の中のアドレスで開いているときは、URLを入れない（ほかの人は開けないので）
+function shareUrl(){if(SHARE_URL)return SHARE_URL;
+  const h=location.hostname;if(!/^https?:$/.test(location.protocol)||!h.includes('.')||/^[\d.]+$/.test(h)||h.startsWith('[')||/\.(local|localhost|test|internal|lan)$/.test(h))return '';
+  return location.origin+location.pathname.replace(/index\.html$/,'');}
+const xUrl=()=>'https://x.com/intent/post?text='+encodeURIComponent(RES.text);
+const isTouch=()=>matchMedia('(pointer:coarse)').matches;
+function postNote(t,link){const st=$('gifSt');st.textContent=t;if(link){const a=el('a',null,'投稿画面を開く');a.href=xUrl();a.target='_blank';a.rel='noopener';st.append(t?'　':'',a);}}
+function openX(){const w=window.open(xUrl(),'_blank',isTouch()?'':'width=620,height=720');if(w)try{w.opener=null;}catch(e){}return !!w;}
+async function copyImg(o){try{if(!navigator.clipboard||!navigator.clipboard.write||!window.ClipboardItem)return false;
+    const p=navigator.clipboard.write([new ClipboardItem({'image/png':o.blob||o.ready})]).then(()=>true,()=>false);return await Promise.race([p,new Promise(r=>setTimeout(()=>r(false),1500))]);}catch(e){return false;}}
+const PASTE=()=>/Mac/.test(navigator.platform||'')?'⌘V':'Ctrl + V';
+let posting=false;
+async function postX(){if(posting||!RES)return;posting=true;try{await postX0();}finally{posting=false;}}
+async function postX0(){const o=RES[RES.kind],name=RES_FILE[RES.kind];
+  if(isTouch()){
+    if(o.blob&&navigator.canShare&&navigator.share){const f=new File([o.blob],name,{type:'image/png'});let can=false;try{can=navigator.canShare({files:[f]});}catch(e){}
+      if(can)try{await navigator.share({files:[f],text:RES.text});postNote('');return;}catch(e){postNote(e&&e.name==='AbortError'?'Xが出ないときは':'共有を開けませんでした',true);return;}}
+    const ok=openX();postNote('画像は長押しで保存して、付けてください',!ok);return;}
+  const copied=await copyImg(o);if(!copied)await saveBlob(o.blob||await o.ready,name);
+  const msg=copied?'画像をコピーしました':'画像を保存しました';
+  if(!load('xhint',false)){$('postMsg').textContent=msg;$('postSub').textContent=copied?`投稿画面で ${PASTE()} を押すと、画像が付きます`:'投稿画面で、保存した画像を選んで付けてください';$('postBox').hidden=false;$('btnPostGo').focus();return;}
+  postNote(copied?`${msg}（${PASTE()} で貼り付け）`:msg,!openX());}
+$('btnPostGo').onclick=()=>{save('xhint',true);$('postBox').hidden=true;postNote('',!openX());};
+$('btnPostNo').onclick=()=>{$('postBox').hidden=true;};
+/* POST:END */
 
 /* ---------- 瞬間の録画（GIF） ----------
    遊んでいる間、ドアのまわりを 毎秒12コマ・3秒分 覚えておく。ドアが閉まったら前3秒＋後1.4秒を切り出す。
@@ -1594,7 +1739,7 @@ async function saveGif(){if(gifBusy||!lastRes||!G||!G.clip)return;gifBusy=true;c
     await saveBlob(blob,G.clip.giri?'madanoremasu_atohitori.gif':'madanoremasu_crowd.gif');}
   catch(e){st.textContent='GIFを作れませんでした';console.warn(e);}gifBusy=false;}
 // いちばんつぶれた人の顔を、その瞬間に写しておく
-function faceSnap(b){const s=document.createElement('canvas');s.width=s.height=140;const c=s.getContext('2d');R(c,0,0,140,140,'#efece2');
+function faceSnap(b){const s=document.createElement('canvas');s.width=s.height=280;const c=s.getContext('2d');c.scale(2,2);R(c,0,0,140,140,'#efece2');
   const k=Math.min(1.5,52/b.r);c.translate(70,76);c.scale(k,k);const keep={x:b.x,y:b.y,alpha:b.alpha};b.x=0;b.y=0;b.alpha=1;drawPerson(c,b,0);b.x=keep.x;b.y=keep.y;b.alpha=keep.alpha;return s;}
 
 /* ---------- 今日の勤務（日付で決まる、日替わりの朝） ---------- */
@@ -1675,7 +1820,8 @@ $('btnRetry').onclick=()=>{if(lastRes&&lastRes.stage)startStage(lastRes.stage.li
 $('btnNext').onclick=()=>{const s=lastRes.stage,nx=nextOf(s.li,s.si);if(nx){G=null;openStage(nx[0],nx[1]);}};
 $('btnToMap').onclick=openMap;
 $('btnTitle').onclick=()=>{G=null;showOv('ovTitle');refreshTitle();};
-$('btnSave').onclick=()=>saveBlob(cardBlob,'madanoremasu_result.png');
+$('btnShare').onclick=postX;$('btnSave').onclick=()=>{if(RES)saveBlob(RES[RES.kind].blob,RES_FILE[RES.kind]);};
+$('tabAd').onclick=()=>resShow('ad');$('tabCert').onclick=()=>resShow('cert');
 $('optSound').onchange=e=>{S.sound=e.target.checked;save('sound',S.sound);};
 $('optShake').onchange=e=>{S.shake=e.target.checked;save('shake',S.shake);};
 $('optBgm').onchange=e=>{S.bgm=e.target.checked;save('bgm',S.bgm);};S.bgm=load('bgm',true);$('optBgm').checked=S.bgm;
@@ -1689,10 +1835,9 @@ paintBG();
 setTimeout(()=>CLOUD.init(),0);
 let last=performance.now();
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
-  if(!window.__freeze){if(G&&!paused)update(dt);draw();}
+  if(G&&!paused)update(dt);draw();
   requestAnimationFrame(frame);}
 requestAnimationFrame(frame);
-window.AH={get G(){return G;},hand,ptr,update,draw,newGame,startStage,startEndless,stageOf,LINES,PROG,physStep,rateNow,platCount,showResult,don,renderMap,openMap,openStage,totalStars,openZukan,RARE,mkBody,stopName,startShift,nextSection,earlyGo,elapsed,MODES,STG,BOSS,goalOk,TOOLS,toolsOpen,startDaily,clipGif,saveGif,CLIP};
 </script>
 </body>
 </html>
